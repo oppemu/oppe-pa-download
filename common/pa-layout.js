@@ -303,6 +303,7 @@
           const printedName=owner?person.replace(/^(?:นางสาว|นาย|นาง)\s*/u,''):'';
           const signLine=printedName?'ลงชื่อ '+printedName+' '+role:'ลงชื่อ ........................................................ '+role;
           signer.append(node('div',{'data-pa-signature-fixed':''},signLine));
+          if(printedName&&position)signer.append(node('div',{'data-pa-signature-fixed':''},'ตำแหน่ง '+position));
           if(!printedName)signer.append(node('div',{'data-pa-signature-fixed':''},'('+(person||'........................................................')+')'));
           signer.append(node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));
           signatures.append(signer);continue;
