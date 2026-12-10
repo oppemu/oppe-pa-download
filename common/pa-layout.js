@@ -126,6 +126,14 @@
       const text=preparedWork?.get('report:'+key)||[];
       inlinePhotos.set(key,items.map(photo=>matchingText(text,photo)?{...photo,caption:''}:photo));
     }
+    const appendixPhotos=new Map(photosOnly);
+    if(sourceWithTargets)for(const page of definitions)for(const row of page.rows){
+      if(row.continued||!row.reportKey)continue;
+      const key='report:'+row.reportKey, images=photosOnly.get(key)||[];
+      if(!images.length)continue;
+      inlinePhotos.set(row.reportKey,images.slice(0,2));
+      if(images.length>2)appendixPhotos.set(key,images.slice(2));else appendixPhotos.delete(key);
+    }
     const combined=new Map(photosOnly);
     if(preparedWork)for(const [key,items] of preparedWork){
       if(key.startsWith('source:'))continue;
@@ -140,7 +148,7 @@
         prior.rows[0].target.push(...(row.target||[]));
       }else topicPages.set(topic,{widths,topic,rows:[{...row,agreement:[...row.agreement],target:[...(row.target||[])]}],number:topicPages.size+1});
     }
-    const mainLayout=nirReport?[...topicPages.values()]:paperForm?[...definitions.map((p,i)=>({...p,number:i+1})),...window.PaPagination.paperEvidenceAppendix(definitions,photosOnly)]:window.PaPagination.paginate(definitions,combined);
+    const mainLayout=nirReport?[...topicPages.values()]:paperForm?[...definitions.map((p,i)=>({...p,number:i+1})),...window.PaPagination.paperEvidenceAppendix(definitions,appendixPhotos)]:window.PaPagination.paginate(definitions,combined);
     // For older templates without the exact assignment row, preserve its heading
     // in a continuation page of the report, rather than assigning it to a different task.
     if(preparedWork)for(const [key,items] of preparedWork){
@@ -162,7 +170,9 @@
     layout.forEach(({rows,widths,topic,continuation,photos,captionOnly,evidence,number,appendix,group},i)=>{
     const page=node('article',{class:'pa-paper'+(paperForm&&!(i===0&&nirReport)?' pa-paper-personal-source':''),'aria-label':'หน้า '+number,'data-topic':topic||'', 'data-continuation':String(Boolean(continuation))});
     if(i===0&&nirReport)page.classList.add('pa-nir-first-page');
+    if(i===0&&sourceWithTargets)page.classList.add('pa-structured-first-page');
     if(i===0&&paperForm&&!nirReport){
+      if(sourceWithTargets)page.append(node('img',{class:'pa-paper-logo',src:'assets/report-reference/logo-MU_blackwhite.png',alt:'ตรามหาวิทยาลัยมหิดล'}));
       const heading=node('div',{class:'pa-source-cover'});
       heading.append(node('div',{class:'pa-source-annex'},'เอกสารแนบท้าย 2'),node('h3',{class:'pa-paper-title'},'แบบติดตามผลการปฏิบัติงาน'),node('p',{class:'pa-paper-period'},(template?._renderPeriod||reportPeriod()).label.replace('ประจำเดือน','รอบการประเมินเดือน')),
         node('strong',{},'ส่วนที่ 1 ข้อมูลของผู้รับการประเมิน'));
@@ -189,10 +199,10 @@
     const head=node('thead'), headRow=node('tr');
     titles.forEach(t=>headRow.append(node('th',{scope:'col'},t)));
     head.append(headRow);
-    if(group){const r=node('tr');r.append(node('th',{colspan:'3',scope:'rowgroup'},group));head.append(r);}
     const body=node('tbody');
     rows.forEach(def=>{
       const row=node('tr'), task=node('td'), progress=node('td'), issues=node('td');
+      if(group)task.append(node('strong',{class:'pa-agreement-group'},group));
       def.agreement.forEach(line=>task.append(node(line.bold?'strong':'div',{},line.text)));
       (def.target||[]).forEach(line=>progress.append(node(line.bold?'strong':'div',{},line.text)));
       if(sourceWithTargets&&!appendix)progress.append(node('strong',{},'ผลการดำเนินงาน / หลักฐานประกอบ'));
@@ -202,7 +212,7 @@
           item.style.whiteSpace='pre-wrap';progress.append(item);
         }
       }
-      const rowPhotos=nirReport?(def.continued?[]:(inlinePhotos.get(def.reportKey)||[])):(paperForm&&!appendix?[]:(photos||[]));
+      const rowPhotos=(nirReport||sourceWithTargets&&!appendix)?(def.continued?[]:(inlinePhotos.get(def.reportKey)||[])):(paperForm&&!appendix?[]:(photos||[]));
       if(evidence||paperForm){
         const proof=node('div',{class:'pa-proof','data-count':String(rowPhotos.length),role:'group','aria-label':'พื้นที่ภาพหลักฐาน'});
         if(captionOnly)progress.append(node('div',{class:'pa-proof-caption'},captionOnly));
@@ -348,7 +358,7 @@
             const t=byKey.get(r?.key);
             if(!t||seen.has(t.key)||!text(r.group)||!Array.isArray(r.notes)||r.notes.length>12||!r.notes.every(text)||!Array.isArray(r.targets)||!r.targets.length||r.targets.length>12||!r.targets.every(text))throw Error('Invalid source row');
             seen.add(t.key);
-            return {widths:[30,52,18],topic:t.key,group:r.group,rows:[{reportKey:t.key,agreement:[{text:t.label,bold:true},...r.notes.map(text=>({text,bold:false}))],target:r.targets.map(text=>({text,bold:/^เป้าหมาย /.test(text)}))}]};
+            return {widths:[33,51,16],topic:t.key,group:r.group,rows:[{reportKey:t.key,agreement:[{text:t.label,bold:true},...r.notes.map(text=>({text,bold:false}))],target:r.targets.map(text=>({text,bold:/^เป้าหมาย /.test(text)}))}]};
           });
           paperForm=form;
         }else if(item.paperForm?.version===1){

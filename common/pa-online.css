@@ -264,3 +264,8 @@
   #pa-layout #pa-layout-bulk{grid-row:6;width:100%}
   #pa-layout #pa-layout-bulk-status:not([hidden]){grid-row:7}
 }
+
+/* Structured PA templates share the normal crest, paper grid and column proportions. */
+#pa-layout .pa-paper.pa-structured-first-page:first-child {padding-top:9.8%;height:auto;aspect-ratio:auto;min-height:64cqw}
+#pa-layout .pa-structured-first-page:first-child table {height:auto;min-height:25cqw}
+#pa-layout .pa-agreement-group {margin-bottom:.4em}
