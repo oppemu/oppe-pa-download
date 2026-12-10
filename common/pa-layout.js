@@ -165,7 +165,16 @@
         prior.rows[0].target.push(...(row.target||[]));
       }else topicPages.set(topic,{widths,topic,rows:[{...row,agreement:[...row.agreement],target:[...(row.target||[])]}],number:topicPages.size+1});
     }
-    const mainLayout=nirReport?[...topicPages.values()]:paperForm?[...definitions.map((p,i)=>({...p,number:i+1})),...window.PaPagination.paperEvidenceAppendix(definitions,appendixPhotos)]:window.PaPagination.paginate(definitions,combined);
+    const paperAppendix=paperForm&&!nirReport?window.PaPagination.paperEvidenceAppendix(definitions,appendixPhotos):[];
+    const evidenceFollowing=new Map();
+    if(sourceWithTargets)for(const page of paperAppendix){
+      const key=page.topic.slice(7);
+      if(!evidenceFollowing.has(key))evidenceFollowing.set(key,[]);
+      evidenceFollowing.get(key).push({...page,continuation:true,adjacentEvidence:true});
+    }
+    const mainLayout=nirReport?[...topicPages.values()]:sourceWithTargets
+      ?definitions.flatMap(page=>[page,...page.rows.flatMap(row=>row.continued?[]:(evidenceFollowing.get(row.reportKey)||[]))]).map((page,i)=>({...page,number:i+1}))
+      :paperForm?[...definitions.map((p,i)=>({...p,number:i+1})),...paperAppendix]:window.PaPagination.paginate(definitions,combined);
     // For older templates without the exact assignment row, preserve its heading
     // in a continuation page of the report, rather than assigning it to a different task.
     if(preparedWork)for(const [key,items] of preparedWork){
@@ -184,7 +193,7 @@
       }
     }
     const layout=nirReport?mainLayout:[...mainLayout,...window.PaPagination.sourceEvidenceAppendix(photosOnly,mainLayout.length)];
-    layout.forEach(({rows,widths,topic,continuation,photos,captionOnly,evidence,number,appendix,group},i)=>{
+    layout.forEach(({rows,widths,topic,continuation,photos,captionOnly,evidence,number,appendix,group,adjacentEvidence},i)=>{
     const page=node('article',{class:'pa-paper'+(paperForm&&!(i===0&&nirReport)?' pa-paper-personal-source':''),'aria-label':'หน้า '+number,'data-topic':topic||'', 'data-continuation':String(Boolean(continuation))});
     if(i===0&&nirReport)page.classList.add('pa-nir-first-page');
     if(i===0&&sourceWithTargets)page.classList.add('pa-structured-first-page');
@@ -212,7 +221,7 @@
       if(nirReport)paperIdentity.textContent='ชื่อผู้รับการประเมิน: '+paperForm.fullName;
       page.append(cover,paperIdentity);
     }
-    if(appendix)page.append(node('h3',{class:'pa-paper-title'},'ภาคผนวกภาพหลักฐาน'));
+    if(appendix)page.append(node('h3',{class:'pa-paper-title'},adjacentEvidence?'ภาพหลักฐานต่อเนื่อง':'ภาคผนวกภาพหลักฐาน'));
     const cols=node('colgroup');
     pageWidths(widths).forEach(width=>{const col=node('col');col.style.width=width+'%';cols.append(col);});
     const head=node('thead'), headRow=node('tr');
@@ -275,7 +284,7 @@
     pages.append(page);
   });
     if(template?.name&&pages.lastElementChild){
-      let last=paperForm?pages.children[(nirReport?topicPages.size:definitions.length)-1]:pages.lastElementChild;
+      let last=sourceWithTargets?pages.children[mainLayout.length-1]:paperForm?pages.children[(nirReport?topicPages.size:definitions.length)-1]:pages.lastElementChild;
       if(!paperForm&&(last.querySelector('.pa-proof-item')||last.querySelectorAll('tbody td > :not(.pa-proof)').length>12)){
         last=node('article',{class:'pa-paper pa-signature-only','aria-label':'หน้าลงนาม','data-topic':'signature','data-continuation':'false'});
         last.append(node('footer',{class:'pa-paper-foot'},String(layout.length+1)));pages.append(last);
@@ -290,7 +299,7 @@
       ];
       for(const [role,person,position,owner] of signers){
         const signer=node('div',{class:'pa-signature-person'});
-        if(sourceWithTargets){signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ ........................................................ '+role),node('div',{'data-pa-signature-fixed':''},'('+(person||'........................................................')+')'),node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));signatures.append(signer);continue;}
+        if(sourceWithTargets){signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ ........................................................ '+(owner?person+' ':'')+role),node('div',{'data-pa-signature-fixed':''},'('+(person||'........................................................')+')'),node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));signatures.append(signer);continue;}
         signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ '+person+' '+role),node('div',{'data-pa-signature-fixed':''},'('+person+')'),
           node('div',owner?{'data-pa-signature-fixed':'','data-pa-signature-position':''}:{'data-pa-signature-fixed':''},'ตำแหน่ง '+(position||'__________________________________')),
           node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));
