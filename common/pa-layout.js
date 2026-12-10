@@ -82,7 +82,7 @@
     target.dataset.renderedOwner=template?.name||'';
     target.dataset.renderedFormat=template?.name&&personalReports?.get(template.name)?.pages===definitions?'personal':'public';
     const pages=document.createDocumentFragment();
-    const paperForm=template?.paperForm;
+    const paperForm=template?.paperForm, sourceWithTargets=paperForm?.version===2;
     const nirReport=Boolean(paperForm&&template.name.normalize('NFC').trim().replace(/\s+/g,' ')==='นิรมล กมลยชาติ');
     const inlinePhotos=new Map(), inlineWork=new Map();
     const numbered=value=>/^\s*([1-9]\d*(?:\.\d+)*)(?![\d.])/u.exec(String(value||''))?.[1];
@@ -159,14 +159,14 @@
       }
     }
     const layout=nirReport?mainLayout:[...mainLayout,...window.PaPagination.sourceEvidenceAppendix(photosOnly,mainLayout.length)];
-    layout.forEach(({rows,widths,topic,continuation,photos,captionOnly,evidence,number,appendix},i)=>{
+    layout.forEach(({rows,widths,topic,continuation,photos,captionOnly,evidence,number,appendix,group},i)=>{
     const page=node('article',{class:'pa-paper'+(paperForm&&!(i===0&&nirReport)?' pa-paper-personal-source':''),'aria-label':'หน้า '+number,'data-topic':topic||'', 'data-continuation':String(Boolean(continuation))});
     if(i===0&&nirReport)page.classList.add('pa-nir-first-page');
     if(i===0&&paperForm&&!nirReport){
       const heading=node('div',{class:'pa-source-cover'});
       heading.append(node('div',{class:'pa-source-annex'},'เอกสารแนบท้าย 2'),node('h3',{class:'pa-paper-title'},'แบบติดตามผลการปฏิบัติงาน'),node('p',{class:'pa-paper-period'},(template?._renderPeriod||reportPeriod()).label.replace('ประจำเดือน','รอบการประเมินเดือน')),
         node('strong',{},'ส่วนที่ 1 ข้อมูลของผู้รับการประเมิน'));
-      paperIdentity=node('div',{class:'pa-paper-name'},'ชื่อผู้รับการประเมิน: '+template.name);
+      paperIdentity=node('div',{class:'pa-paper-name'},'ชื่อผู้รับการประเมิน: '+(sourceWithTargets?paperForm.fullName:template.name));
       paperIdentity.dataset.sourceName=paperForm.fullName;
       const fields=node('div',{class:'pa-source-identity'});
       fields.append(paperIdentity);
@@ -189,11 +189,13 @@
     const head=node('thead'), headRow=node('tr');
     titles.forEach(t=>headRow.append(node('th',{scope:'col'},t)));
     head.append(headRow);
+    if(group){const r=node('tr');r.append(node('th',{colspan:'3',scope:'rowgroup'},group));head.append(r);}
     const body=node('tbody');
     rows.forEach(def=>{
       const row=node('tr'), task=node('td'), progress=node('td'), issues=node('td');
       def.agreement.forEach(line=>task.append(node(line.bold?'strong':'div',{},line.text)));
       (def.target||[]).forEach(line=>progress.append(node(line.bold?'strong':'div',{},line.text)));
+      if(sourceWithTargets&&!appendix)progress.append(node('strong',{},'ผลการดำเนินงาน / หลักฐานประกอบ'));
       if(paperForm&&!appendix&&!def.continued&&def.reportKey){
         for(const line of inlineWork.get(def.reportKey)||[]){
           const item=node('div',{class:'pa-report-detail'},line.description);
@@ -255,10 +257,11 @@
       const ownerName=paperForm?.fullName||(template.name==='กรรณิการ์ ศรีราณี'?'นางสาวกรรณิการ์ ศรีราณี':template.name);
       const signers=[
         ['ผู้รับการประเมิน',ownerName,ownerPosition,true],
-        [paperForm?'ผู้ประเมิน (ผู้บังคับบัญชาชั้นต้น)':'ผู้ประเมิน','นายมนัสชาย ประเดิมชัย','หัวหน้างานภูมิทัศน์และสิ่งแวดล้อม',false]
+        [paperForm?'ผู้ประเมิน (ผู้บังคับบัญชาชั้นต้น)':'ผู้ประเมิน',sourceWithTargets?'': 'นายมนัสชาย ประเดิมชัย',sourceWithTargets?'':'หัวหน้างานภูมิทัศน์และสิ่งแวดล้อม',false]
       ];
       for(const [role,person,position,owner] of signers){
         const signer=node('div',{class:'pa-signature-person'});
+        if(sourceWithTargets){signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ ........................................................ '+role),node('div',{'data-pa-signature-fixed':''},'('+(person||'........................................................')+')'),node('div',{'data-pa-signature-fixed':''},'วันที่ ............ / ............ / ............'));signatures.append(signer);continue;}
         signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ '+person+' '+role),node('div',{'data-pa-signature-fixed':''},'('+person+')'),
           node('div',owner?{'data-pa-signature-fixed':'','data-pa-signature-position':''}:{'data-pa-signature-fixed':''},'ตำแหน่ง '+(position||'__________________________________')),
           node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));
@@ -326,7 +329,7 @@
   const printButton=document.getElementById('pa-layout-print');
   let personalReports=null,personalPending=null,personalRetryAfter=0;
   function decodePersonalCatalog(data){
-      if(data?.version!==2||!Array.isArray(data.items)||data.items.length>7)throw Error('Invalid PA report catalog');
+      if(data?.version!==2||!Array.isArray(data.items)||data.items.length>8)throw Error('Invalid PA report catalog');
       const entries=new Map();for(const item of data.items){
         if(!safeName(item?.name)||/[<>]/u.test(item.name)||entries.has(item.name)||typeof item.reporting!=='boolean'||!Array.isArray(item.topics)||!item.topics.length||item.topics.length>60)throw Error('Invalid PA profile');
         const unique=new Set();
@@ -336,7 +339,19 @@
         }
         const heading=t=>/^\d+(?:\.\d+)+/.exec(t.label)?.[0];
         let pages=item.topics.map(t=>({rows:[{agreement:[{text:t.label,bold:true,reportKey:t.key}],target:[]}]})), paperForm=null;
-        if(item.paperForm?.version===1){
+        if(item.paperForm?.version===2){
+          const form=item.paperForm, fields=['fullName','position','unit','division'];
+          const text=t=>typeof t==='string'&&t.trim()===t&&t.length>0&&t.length<=240&&!/[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]/u.test(t);
+          if(fields.some(k=>!text(form[k]))||!Array.isArray(form.pages)||form.pages.length!==item.topics.length)throw Error('Invalid source form');
+          const byKey=new Map(item.topics.map(t=>[t.key,t])),seen=new Set();
+          pages=form.pages.map(r=>{
+            const t=byKey.get(r?.key);
+            if(!t||seen.has(t.key)||!text(r.group)||!Array.isArray(r.notes)||r.notes.length>12||!r.notes.every(text)||!Array.isArray(r.targets)||!r.targets.length||r.targets.length>12||!r.targets.every(text))throw Error('Invalid source row');
+            seen.add(t.key);
+            return {widths:[30,52,18],topic:t.key,group:r.group,rows:[{reportKey:t.key,agreement:[{text:t.label,bold:true},...r.notes.map(text=>({text,bold:false}))],target:r.targets.map(text=>({text,bold:/^เป้าหมาย /.test(text)}))}]};
+          });
+          paperForm=form;
+        }else if(item.paperForm?.version===1){
           const form=item.paperForm, fields=['fullName','position','unit','division','reviewer','reviewerPosition'];
           const text=t=>typeof t==='string'&&t.length>0&&t.length<=240&&!/[<>]/.test(t);
           if(fields.some(k=>!text(form[k]))||!Array.isArray(form.pages)||form.pages.length!==7)throw Error('Invalid source form');
