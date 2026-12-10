@@ -1,0 +1,120 @@
+.pa-report-shell{display:block!important;width:100%;min-width:0}
+.pa-report-header{max-width:80rem;margin:auto;padding:1rem 1rem .5rem}
+.pa-report-header-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+.pa-report-header h1{margin:0;font-size:clamp(1.25rem,2vw,1.7rem)}
+.pa-profile-chip{display:flex;align-items:center;gap:.45rem}
+.pa-report-main{width:100%;max-width:80rem;min-width:0;margin-inline:auto;padding:.7rem 1rem 2rem}
+.pa-report-main > section{width:100%;min-width:0;box-sizing:border-box}
+.pa-embedded .pa-report-header h1{display:none}
+.pa-embedded .pa-report-header-bar{justify-content:flex-end}
+.pa-embedded .pa-report-header{padding-top:.45rem}
+.pa-embed-shell{width:100%;min-width:0}
+.pa-embed-toolbar{display:flex;justify-content:flex-end;margin:0 0 .5rem}
+.pa-embed-frame{display:block;width:100%;height:78vh;height:78dvh;min-height:430px;border:0;border-radius:12px;background:#fff}
+@media screen{
+  body[data-pa-route="pa-online"] #pa-layout .pa-layout-name {
+    display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto;align-items:end;
+    width:100%;max-width:1020px;gap:8px 10px;margin:0 auto 12px;padding:12px;
+    box-sizing:border-box;
+  }
+  body[data-pa-route="pa-online"] #pa-layout .pa-toolbar-name{grid-area:1/1}
+  body[data-pa-route="pa-online"] #pa-layout .pa-toolbar-period{grid-area:1/2}
+  body[data-pa-route="pa-online"] #pa-layout #pa-layout-print{grid-area:1/3}
+  body[data-pa-route="pa-online"] #pa-layout #pa-layout-bulk{grid-area:1/4}
+  body[data-pa-route="pa-online"] #pa-layout :is(#pa-layout-print,#pa-layout-bulk) {
+    align-self:end;margin:0;min-width:0;min-height:44px;height:auto;padding:6px 12px;white-space:normal;line-height:1.25;
+  }
+  body[data-pa-route="pa-online"] #pa-layout :is(#pa-template-status,#pa-layout-bulk-status,#pa-layout-pdf-error) {
+    grid-area:auto;grid-column:1/-1;margin:0;
+  }
+  body[data-pa-route="pa-online"] #pa-layout .pa-paper-view {max-width:1020px;margin-inline:auto}
+}
+@media screen and (max-width:820px){
+  body[data-pa-route="pa-online"] #pa-layout .pa-layout-name{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px}
+  body[data-pa-route="pa-online"] #pa-layout #pa-layout-print{grid-area:2/1}
+  body[data-pa-route="pa-online"] #pa-layout #pa-layout-bulk{grid-area:2/2}
+}
+@media screen and (max-width:440px){
+  .pa-report-header,.pa-report-main{padding-inline:.55rem}
+  body[data-pa-route="pa-online"] #pa-layout .pa-toolbar-name{grid-area:1/1/2/-1}
+  body[data-pa-route="pa-online"] #pa-layout .pa-toolbar-period{grid-area:2/1/3/-1}
+  body[data-pa-route="pa-online"] #pa-layout #pa-layout-print{grid-area:3/1}
+  body[data-pa-route="pa-online"] #pa-layout #pa-layout-bulk{grid-area:3/2}
+}
+@media print{.pa-report-header,.pa-embed-toolbar{display:none!important}.pa-report-main{margin:0!important;padding:0!important;max-width:100%!important}}
+
+/* PA web typography and compact profile selector. */
+body[data-pa-route], body[data-pa-route] *,
+body[data-pa-route] *::before, body[data-pa-route] *::after,
+body[data-pa-route] ::placeholder, body[data-pa-route] ::file-selector-button {
+  font-family: 'Anuphan', sans-serif !important;
+}
+body[data-pa-route] .pa-inline-profile {
+  display:flex; justify-content:flex-end; align-items:center;
+  max-width:1020px; margin:0 auto .375rem;
+}
+body[data-pa-route] .pa-inline-profile #profile-chip {
+  appearance:none; background:transparent; border:0; box-shadow:none;
+  color:#245a43; font-size:.875rem; line-height:1.25; padding:.45rem .6rem;
+  border-radius:.375rem; cursor:pointer; text-decoration:underline; min-height:36px;
+}
+body[data-pa-route] .pa-inline-profile #profile-chip:focus-visible {
+  outline:2px solid currentColor; outline-offset:2px;
+}
+body[data-pa-route] .pa-inline-profile #profile-initial {display:none;}
+@media print {body[data-pa-route] .pa-inline-profile {display:none!important;}}
+
+@font-face {
+  font-family: 'TH Sarabun New';
+  src: url('assets/report-reference/fonts/THSarabunNew.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TH Sarabun New';
+  src: url('assets/report-reference/fonts/THSarabunNewBold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+body[data-pa-route="pa-online"] #pa-layout .pa-paper,
+body[data-pa-route="pa-online"] #pa-layout .pa-paper *,
+body[data-pa-route="pa-online"] #pa-layout .pa-paper *::before,
+body[data-pa-route="pa-online"] #pa-layout .pa-paper *::after {
+  font-family: 'TH Sarabun New', sans-serif !important;
+}
+
+/* PA pane uses the app's page scroll instead of a second framed scroller. */
+@media screen {
+  #main > :is(#pa-online-view,#pa-work-view).pa-embed-shell {
+    box-sizing:border-box; width:100%; max-width:none; margin:0;
+    padding:clamp(8px,1.5vw,24px);
+    border:0; border-radius:0; box-shadow:none; background:transparent;
+  }
+  #main > :is(#pa-online-view,#pa-work-view).pa-embed-shell > .pa-embed-frame {
+    display:block; width:100%; max-width:none; height:65vh; min-height:0; max-height:none;
+    margin:0; padding:0; border:0; border-radius:0; background:transparent;
+  }
+  body.pa-embedded {
+    width:100%; min-height:0; margin:0; padding:0; background:transparent;
+  }
+  body.pa-embedded .pa-report-shell,
+  body.pa-embedded #main.pa-report-main,
+  body.pa-embedded #main > :is(#pa-online-view,#pa-work-view) {
+    box-sizing:border-box; width:100%; max-width:none; min-height:0;
+    margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+  }
+  body.pa-embedded #pa-layout :is(.pa-layout-name,.pa-paper-view),
+  body.pa-embedded .pa-inline-profile {max-width:1280px;}
+}
+
+@media screen {
+  #main:has(> :is(#pa-online-view,#pa-work-view).pa-embed-shell:not([hidden])) {padding-inline:0;}
+  html:has(> body.pa-embedded) {overflow-y:hidden;}
+  body.pa-embedded :is(#profile-dialog,#change-dialog)[open] {
+    top:16px; bottom:auto; margin-block:0;
+  }
+}
+
+body.pa-embedded[data-pa-route="pa-work-report"] .pa-inline-profile{display:none;}
