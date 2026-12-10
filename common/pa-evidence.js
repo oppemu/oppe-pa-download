@@ -133,7 +133,7 @@
         let src;try{src=safeImage(photo);}catch(_){complete=false;continue;}
         const bytes=photo.data.length/4*3-(photo.data.endsWith('==')?2:photo.data.endsWith('=')?1:0);
         if(count+1>batchLimit||bytes>2000000||total+bytes>6000000)throw Error('PA photo limit');
-        total+=bytes;count++;images.push({src,workDate:row.workDate,caption:images.length===0?caption:'',assignmentLabel:row.assignmentLabel});
+        total+=bytes;count++;images.push({src,workDate:row.workDate,caption:images.length===0?caption:'',assignmentLabel:row.assignmentLabel,topicCode:code});
       }
       if(images.length)photos.set(dest,[...(photos.get(dest)||[]),...images]);
     }

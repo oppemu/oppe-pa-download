@@ -75,7 +75,23 @@
     return Array.isArray(widths)&&widths.length===3&&widths.every(x=>Number.isFinite(x)&&x>=8&&x<=75)&&
       Math.abs(widths.reduce((a,b)=>a+b,0)-100)<=.5?widths:[33,51,16];
   }
+  function capPaPhotosByTopic(evidence) {
+    if(!(evidence instanceof Map))return evidence;
+    const counts=new Map(), capped=new Map();
+    for(const [key,items] of evidence){
+      const kept=[];
+      for(const photo of items){
+        if(photo.metadataOnly){kept.push(photo);continue;}
+        const topic=photo.topicCode||/^\s*([1-9]\d*(?:\.\d+)*)(?![\d.])/.exec(photo.assignmentLabel||'')?.[1]||key;
+        const n=counts.get(topic)||0;
+        if(n<6){kept.push(photo);counts.set(topic,n+1);}
+      }
+      if(kept.length)capped.set(key,kept);
+    }
+    return capped;
+  }
   function renderPages(definitions,template=null,evidenceByTopic=null,preparedWork=null,target=mount){
+    evidenceByTopic=capPaPhotosByTopic(evidenceByTopic);
     let paperIdentity;
     target.paPdfSnapshot=null;
     target.dataset.documentMonth=(template?._renderPeriod||reportPeriod()).month;
