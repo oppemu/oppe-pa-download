@@ -30,7 +30,7 @@
     const content=pages.map((page,index)=>{
       const data=[];
       const flowLogo=index===0&&logo&&page.structuredCover;
-      if(flowLogo)data.push({image:logo,fit:[mm(19),mm(19)],alignment:'center',margin:[mm(13),0,0,mm(3)]});
+      if(flowLogo)data.push({columns:[{width:mm(13),text:''},{width:'*',stack:[{image:logo,fit:[mm(19),mm(19)],alignment:'center'}]}],margin:[0,0,0,mm(3)]});
       else if(index===0&&logo)data.push({image:logo,width:mm(19),absolutePosition:{x:(pageW-mm(19))/2,y:mm(10)}});
       if(page.title)data.push({text:splitThai(page.title),bold:true,alignment:'center',margin:[mm(13),logo&&!flowLogo?mm(8):0,0,page.period?0:logo?4-mm(1):4]});
       if(page.period)data.push({text:splitThai(page.period),alignment:'center',margin:[mm(13),0,0,logo?4-mm(1):4]});
