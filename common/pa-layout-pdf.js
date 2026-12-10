@@ -12,6 +12,7 @@
       period:page.querySelector('.pa-paper-period')?.textContent||'',
       templateNotice:page.querySelector('.pa-paper-template-notice')?.textContent||'',
       signatureOnly:page.classList.contains('pa-signature-only'),
+      structuredCover:page.classList.contains('pa-structured-first-page'),
       signatures:Array.from(page.querySelectorAll('.pa-signature-person'),person=>Array.from(person.children,line=>line.textContent)),
       widths:Array.from(page.querySelectorAll('colgroup col'), col=>Number.parseFloat(col.style.width)),
       headers:Array.from(page.querySelectorAll('thead th'), th=>th.textContent),
@@ -28,8 +29,10 @@
     if(!Array.isArray(pages)||(!pages.length||pages.length>512)||pages.some(p=>!p.signatureOnly&&(p.headers.length!==3||!p.rows.length||p.rows.some(row=>row.length!==3))))throw Error('Invalid PA paper layout');
     const content=pages.map((page,index)=>{
       const data=[];
-      if(index===0&&logo)data.push({image:logo,width:mm(19),absolutePosition:{x:(pageW-mm(19))/2,y:mm(10)}});
-      if(page.title)data.push({text:splitThai(page.title),bold:true,alignment:'center',margin:[mm(13),logo?mm(8):0,0,page.period?0:logo?4-mm(1):4]});
+      const flowLogo=index===0&&logo&&page.structuredCover;
+      if(flowLogo)data.push({image:logo,fit:[mm(19),mm(19)],alignment:'center',margin:[mm(13),0,0,mm(3)]});
+      else if(index===0&&logo)data.push({image:logo,width:mm(19),absolutePosition:{x:(pageW-mm(19))/2,y:mm(10)}});
+      if(page.title)data.push({text:splitThai(page.title),bold:true,alignment:'center',margin:[mm(13),logo&&!flowLogo?mm(8):0,0,page.period?0:logo?4-mm(1):4]});
       if(page.period)data.push({text:splitThai(page.period),alignment:'center',margin:[mm(13),0,0,logo?4-mm(1):4]});
       if(page.name)data.push({text:splitThai(page.name),alignment:'center',margin:[mm(13),0,0,page.templateNotice?0:6]});
       for(const text of page.sourceHeader||[])data.push({text:splitThai(text),alignment:'center',margin:[mm(13),0,0,2]});

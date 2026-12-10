@@ -266,7 +266,12 @@
 }
 
 /* Structured PA templates share the normal crest, paper grid and column proportions. */
-#pa-layout .pa-paper.pa-structured-first-page:first-child {padding-top:9.8%;height:auto;aspect-ratio:auto;min-height:64cqw}
+#pa-layout .pa-paper.pa-structured-first-page:first-child {padding-top:4.4%;height:auto;aspect-ratio:auto;min-height:64cqw}
+#pa-layout .pa-structured-first-page > .pa-paper-logo {position:relative;display:block;left:2.53%;top:auto;width:7.35%;height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto .6em;transform:none}
+@media print {
+  body.pa-print-active #pa-layout .pa-paper.pa-structured-first-page:first-child {padding-top:13mm!important}
+  body.pa-print-active #pa-layout .pa-structured-first-page > .pa-paper-logo {width:19mm;height:19mm;margin-bottom:3mm}
+}
 #pa-layout .pa-structured-first-page:first-child table {height:auto;min-height:25cqw}
 #pa-layout .pa-agreement-group {margin-bottom:.4em}
 
