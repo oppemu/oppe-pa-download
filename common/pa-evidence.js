@@ -107,10 +107,13 @@
        typeof response.complete!=='boolean')throw Error('PA photo envelope');
     const {keys,parent,rendered,bound}=sourceIndex(pages), photos=new Map();
     let count=0,total=0,complete=response.complete;
+    const batchLimit=response.version===2&&response.batchLimit===8&&pages?.[0]?.mediaBatch===8?8:3;
+    if(response.batchLimit!==undefined&&response.batchLimit!==batchLimit)throw Error('PA batch limit mismatch');
     for(const row of response.items){
       if(typeof row?.topicCode!=='string'||typeof row.assignmentLabel!=='string'||!validKey(row.assignmentKey)||
          typeof row.workDate!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(row.workDate)||row.workDate.slice(0,7)!==month||
-         !Array.isArray(row.photos)||!row.photos.length||row.photos.length>3)throw Error('PA photo item');
+         !Array.isArray(row.photos)||row.photos.length>3)throw Error('PA photo item');
+      if(!row.photos.length){if(response.version!==2||response.complete)throw Error('PA photo item');continue;}
       const code=digits(row.topicCode), label=topicLabel(row.assignmentLabel), candidates=keys.get(code)||[];
       const explicit='report:'+row.assignmentKey;
       const matched=bound.size?(topicLabel(bound.get(row.assignmentKey))===label&&['topic','assigned-work'].includes(row.placement)?explicit:null):row.placement==='assigned-work'
@@ -129,7 +132,7 @@
       for(const photo of row.photos){
         let src;try{src=safeImage(photo);}catch(_){complete=false;continue;}
         const bytes=photo.data.length/4*3-(photo.data.endsWith('==')?2:photo.data.endsWith('=')?1:0);
-        if(count+1>3||bytes>2000000||total+bytes>6000000)throw Error('PA photo limit');
+        if(count+1>batchLimit||bytes>2000000||total+bytes>6000000)throw Error('PA photo limit');
         total+=bytes;count++;images.push({src,workDate:row.workDate,caption:images.length===0?caption:'',assignmentLabel:row.assignmentLabel});
       }
       if(images.length)photos.set(dest,[...(photos.get(dest)||[]),...images]);
@@ -141,17 +144,21 @@
     const photos=new Map();
     const headings=new Map();
     let offset=0,snapshot=null,count=0,reportCount=null,complete=true,chars=0;
+    let expectedBatch=null;
     for(let round=0;round<250;round++){
       if(!continueLoading())throw Error('PA month changed');
       const raw=await fetchPage(offset,snapshot);
       if(!continueLoading())throw Error('PA month changed');
       const result=groupPhotoMedia(raw,{month,displayName,pages});
       if(raw.version===1){if(round)throw Error('PA page protocol changed');return result;}
+      const limit=raw.batchLimit??3;
+      if(expectedBatch!==null&&expectedBatch!==limit)throw Error('PA page protocol changed');
+      expectedBatch=limit;
       if(!/^[A-Za-z0-9_-]{43}$/.test(raw.snapshot||'')||raw.offset!==offset||(snapshot&&raw.snapshot!==snapshot)||
         !Number.isInteger(raw.reportCount)||raw.reportCount<offset||raw.reportCount>250||(reportCount!==null&&reportCount!==raw.reportCount)||
-        (raw.nextOffset!==null&&(!Number.isInteger(raw.nextOffset)||raw.nextOffset<=offset||raw.nextOffset>raw.reportCount||raw.nextOffset-offset>3))||
+        (raw.nextOffset!==null&&(!Number.isInteger(raw.nextOffset)||raw.nextOffset<=offset||raw.nextOffset>raw.reportCount||raw.nextOffset-offset>limit))||
         raw.items.length>(raw.nextOffset===null?raw.reportCount:raw.nextOffset)-offset||
-        (raw.nextOffset===null&&raw.reportCount-offset>3)||
+        (raw.nextOffset===null&&raw.reportCount-offset>limit)||
         (result.complete&&raw.items.length!==(raw.nextOffset===null?raw.reportCount:raw.nextOffset)-offset))throw Error('Invalid PA month slice');
       snapshot=raw.snapshot;reportCount=raw.reportCount;complete=complete&&result.complete;
       count+=result.count;

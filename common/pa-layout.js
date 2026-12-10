@@ -360,7 +360,7 @@
             const t=byKey.get(r?.key);
             if(!t||seen.has(t.key)||!text(r.group)||!Array.isArray(r.notes)||r.notes.length>12||!r.notes.every(text)||!Array.isArray(r.targets)||!r.targets.length||r.targets.length>12||!r.targets.every(text))throw Error('Invalid source row');
             seen.add(t.key);
-            return {widths:[33,51,16],topic:t.key,group:r.group,rows:[{reportKey:t.key,agreement:[{text:t.label,bold:true},...r.notes.map(text=>({text,bold:false}))],target:r.targets.map(text=>({text,bold:/^เป้าหมาย /.test(text)}))}]};
+            return {widths:[33,51,16],topic:t.key,group:r.group,mediaBatch:8,rows:[{reportKey:t.key,agreement:[{text:t.label,bold:true,reportKey:t.key},...r.notes.map(text=>({text,bold:false}))],target:r.targets.map(text=>({text,bold:/^เป้าหมาย /.test(text)}))}]};
           });
           paperForm=form;
         }else if(item.paperForm?.version===1){
@@ -548,7 +548,7 @@
     if(evidenceRequests.has(key))return evidenceRequests.get(key);
     const pending=window.PaEvidence.monthlyPhotoMedia(async (offset,snapshot)=>{
       const payload={action:'paWorkReportPhotoMedia',selectedName:value,month,
-        photoPageVersion:2,includeWorkDetails:true,photoOffset:offset,photoSnapshot:snapshot};
+        photoPageVersion:2,includeWorkDetails:true,photoOffset:offset,photoSnapshot:snapshot,...(pages[0]?.mediaBatch===8?{photoBatch:8}:{})};
       const isTransient=err=>{
         if(err?.code)return ['OUTCOME_UNCERTAIN','CONNECT_TIMEOUT','TIMEOUT','NETWORK_ERROR'].includes(err.code);
         return err?.name==='TimeoutError'||err?.name==='AbortError'||
