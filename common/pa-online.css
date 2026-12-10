@@ -277,3 +277,4 @@
 
 #pa-layout .pa-structured-first-page :is(.pa-paper-title,.pa-paper-period) {box-sizing:border-box;padding-inline-start:5.06%;text-align:center}
 #pa-layout .pa-structured-first-page .pa-source-cover > strong {display:block}
+#pa-layout .pa-structured-first-page .pa-source-identity {grid-template-columns:minmax(0,1fr)}
