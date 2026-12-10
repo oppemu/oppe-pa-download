@@ -299,7 +299,14 @@
       ];
       for(const [role,person,position,owner] of signers){
         const signer=node('div',{class:'pa-signature-person'});
-        if(sourceWithTargets){signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ ........................................................ '+(owner?person+' ':'')+role),node('div',{'data-pa-signature-fixed':''},'('+(person||'........................................................')+')'),node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));signatures.append(signer);continue;}
+        if(sourceWithTargets){
+          const printedName=owner?person.replace(/^(?:นางสาว|นาย|นาง)\s*/u,''):'';
+          const signLine=printedName?'ลงชื่อ '+printedName+' '+role:'ลงชื่อ ........................................................ '+role;
+          signer.append(node('div',{'data-pa-signature-fixed':''},signLine));
+          if(!printedName)signer.append(node('div',{'data-pa-signature-fixed':''},'('+(person||'........................................................')+')'));
+          signer.append(node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));
+          signatures.append(signer);continue;
+        }
         signer.append(node('div',{'data-pa-signature-fixed':''},'ลงชื่อ '+person+' '+role),node('div',{'data-pa-signature-fixed':''},'('+person+')'),
           node('div',owner?{'data-pa-signature-fixed':'','data-pa-signature-position':''}:{'data-pa-signature-fixed':''},'ตำแหน่ง '+(position||'__________________________________')),
           node('div',{'data-pa-signature-fixed':'','data-pa-signature-date':''},'วันที่ '+signatureDate()));
