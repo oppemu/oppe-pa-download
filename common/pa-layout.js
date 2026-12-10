@@ -83,6 +83,7 @@
     target.dataset.renderedFormat=template?.name&&personalReports?.get(template.name)?.pages===definitions?'personal':'public';
     const pages=document.createDocumentFragment();
     const paperForm=template?.paperForm, sourceWithTargets=paperForm?.version===2;
+    if(sourceWithTargets)preparedWork=null;
     const nirReport=Boolean(paperForm&&template.name.normalize('NFC').trim().replace(/\s+/g,' ')==='นิรมล กมลยชาติ');
     const inlinePhotos=new Map(), inlineWork=new Map();
     const numbered=value=>/^\s*([1-9]\d*(?:\.\d+)*)(?![\d.])/u.exec(String(value||''))?.[1];
@@ -120,7 +121,7 @@
     const photosOnly=new Map();
     if(evidenceByTopic)for(const [key,items] of evidenceByTopic){
       const text=preparedWork?.get(key)||[];
-      photosOnly.set(key,items.map(photo=>matchingText(text,photo)?{...photo,caption:''}:photo));
+      photosOnly.set(key,items.map(photo=>sourceWithTargets||matchingText(text,photo)?{...photo,caption:''}:photo));
     }
     if(nirReport)for(const [key,items] of inlinePhotos){
       const text=preparedWork?.get('report:'+key)||[];
@@ -548,7 +549,7 @@
     if(evidenceRequests.has(key))return evidenceRequests.get(key);
     const pending=window.PaEvidence.monthlyPhotoMedia(async (offset,snapshot)=>{
       const payload={action:'paWorkReportPhotoMedia',selectedName:value,month,
-        photoPageVersion:2,includeWorkDetails:true,photoOffset:offset,photoSnapshot:snapshot,...(pages[0]?.mediaBatch===8?{photoBatch:8}:{})};
+        photoPageVersion:2,includeWorkDetails:pages[0]?.mediaBatch!==8,photoOffset:offset,photoSnapshot:snapshot,...(pages[0]?.mediaBatch===8?{photoBatch:8}:{})};
       const isTransient=err=>{
         if(err?.code)return ['OUTCOME_UNCERTAIN','CONNECT_TIMEOUT','TIMEOUT','NETWORK_ERROR'].includes(err.code);
         return err?.name==='TimeoutError'||err?.name==='AbortError'||
@@ -715,7 +716,8 @@
     const current=()=>epoch===turn&&location.hash==='#pa-online'&&selectedName===value&&reportPeriod().month===month&&api.endpoint()===endpoint;
     const data={name:value,pages,_renderPeriod:selectedPeriod,paperForm};
     const blank=message=>setTemplateOnly(message);
-    let prepared=readyText(key,pages), lastMedia=null, finished=false, mediaFailed=false;
+    const photosOnlyReport=paperForm?.version===2;
+    let prepared=photosOnlyReport?null:readyText(key,pages), lastMedia=null, finished=false, mediaFailed=false;
     function showMonth(result){
       lastMedia=result;
       if(!result.count){
@@ -728,6 +730,11 @@
       }
       if(!result.decoded.size){setAvailability(false,'เปิดรูปในเดือนนี้ไม่ได้ กรุณาลองใหม่ก่อนบันทึก PDF');return;}
       paintEvidence(pages,data,result.decoded,result.complete,prepared);
+      if(photosOnlyReport){
+        const shown=mount.querySelectorAll('.pa-proof-item img').length;
+        setAvailability(result.complete&&shown===result.count,shown===result.count&&result.complete?'แสดงรูปหลักฐาน '+shown+' รูป':'แสดงรูปหลักฐาน '+shown+' รูป · ยังโหลดไม่ครบ');
+        return;
+      }
       if(result.complete&&Number(mount.dataset.paUnmatchedPhotos)>0){setAvailability(true,'มีรูปที่ไม่ตรงหัวข้อในแบบรายงาน');return;}
       setAvailability(result.complete,result.complete?'พร้อมบันทึก PDF รวม '+result.count+' รูปจากรายงานในเดือนที่เลือก':'ยังโหลดรูปไม่ครบ กรุณาเลือกชื่อหรือเดือนอีกครั้งก่อนบันทึก PDF');
       if(download)download.disabled=true;
@@ -752,7 +759,7 @@
         }else if(!lastMedia&&!finished)setAvailability(false,'ยังไม่พบรายละเอียดที่เตรียมไว้ · กำลังตรวจรูปหลักฐาน');
       }
       if(prepared){if(!cached)showPrepared(prepared);}
-      else void loadText(api,endpoint,value,pages,month,key,session).then(showPrepared).catch(()=>{});
+      else if(!photosOnlyReport)void loadText(api,endpoint,value,pages,month,key,session).then(showPrepared).catch(()=>{});
       if(cached?.complete)return;
       const paintPartial=part=>{
         if(finished||!stillCurrent())return;
@@ -817,7 +824,7 @@
           try{
             let media={photos:new Map(),count:0,complete:true}, work=null, notLinked=false;
             if(template?.reporting!==false){
-              const fetchText=api.request({action:'paWorkReportPhotoMedia',selectedName:person,month:period.month,
+              const fetchText=template?.paperForm?.version===2?Promise.resolve(null):api.request({action:'paWorkReportPhotoMedia',selectedName:person,month:period.month,
                 photoPageVersion:2,includeWorkDetails:true,preparedTextOnly:true},endpoint,20000).then(raw=>window.PaEvidence.preparedWork(raw,{month:period.month,displayName:person,pages})).catch(()=>null);
               try{media=await requestEvidence(api,'bulk:'+i+':'+period.month,person,period.month,endpoint,pages,current);}
               catch(error){
