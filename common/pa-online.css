@@ -269,3 +269,6 @@
 #pa-layout .pa-paper.pa-structured-first-page:first-child {padding-top:9.8%;height:auto;aspect-ratio:auto;min-height:64cqw}
 #pa-layout .pa-structured-first-page:first-child table {height:auto;min-height:25cqw}
 #pa-layout .pa-agreement-group {margin-bottom:.4em}
+
+#pa-layout .pa-structured-first-page :is(.pa-paper-title,.pa-paper-period) {box-sizing:border-box;padding-inline-start:5.06%;text-align:center}
+#pa-layout .pa-structured-first-page .pa-source-cover > strong {display:block}
