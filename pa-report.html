@@ -3,11 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    if (new URLSearchParams(location.search).get('embed') === '1') {
-      document.documentElement.classList.add('pa-embedded');
-    }
-  </script>
   <title>รายงานความก้าวหน้าการปฏิบัติงาน — ธีรพงษ์ การะเกตุ</title>
 
   <!-- โหลด Tailwind CSS -->
@@ -23,56 +18,14 @@
 
   <!-- เชื่อมต่อไฟล์ CSS -->
   <link rel="stylesheet" href="style.css" />
-  <style>
-    #pa-embed-title, #pa-preview-toggle { display: none; }
-
-    @media screen {
-      .pa-embedded body { background: #eef2ed; }
-      .pa-embedded #sheets-stack {
-        box-sizing: border-box; min-height: 0; padding: 22px 12px; gap: 20px;
-      }
-      .pa-embedded .control-panel {
-        box-sizing: border-box; max-width: 560px; padding: clamp(16px, 4vw, 28px);
-        border-radius: 16px; background: #fff;
-      }
-      .pa-embedded #pa-embed-title {
-        display: block; margin: 0 0 16px;
-        font: 700 23px/1.35 'Sarabun', sans-serif; color: #20482e;
-      }
-      .pa-embedded .pa-controls-fields {
-        display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
-      }
-      .pa-embedded .pa-name-field, .pa-embedded input { min-width: 0; }
-      .pa-embedded .pa-controls-actions {
-        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        align-items: stretch; gap: 10px;
-      }
-      .pa-embedded .pa-month-field, .pa-embedded #btn-print-pdf { grid-column: 1 / -1; }
-      .pa-embedded .sage-input, .pa-embedded #input-month {
-        box-sizing: border-box; width: 100%; min-height: 44px;
-      }
-      .pa-embedded .pa-controls-actions button {
-        padding: 9px 10px; height: auto; min-height: 44px; text-align: center;
-      }
-      .pa-embedded #pa-preview-toggle { display: inline-flex; }
-      .pa-embedded:not(.pa-preview-open) #btn-print-pdf,
-      .pa-embedded:not(.pa-preview-open) #pages-mount { display: none !important; }
-      .pa-embedded #sheet-sync-status { margin-top: 12px; overflow-wrap: anywhere; }
-      .pa-embedded #pages-mount { min-width: 0; }
-      @media (max-width: 360px) {
-        .pa-embedded .pa-controls-actions { grid-template-columns: minmax(0, 1fr); }
-      }
-    }
-  </style>
 </head>
 <body>
   <div id="sheets-stack" class="min-h-screen py-5 px-2 sm:px-6 flex flex-col items-center gap-6">
     <!-- แผงควบคุมด้านบน (ซ่อนตอนพิมพ์) -->
     <section class="control-panel no-print p-3.5 sm:px-5 sm:py-4" aria-label="แผงควบคุมรายงาน">
-      <h1 id="pa-embed-title">ดาวน์โหลดรายงาน PA</h1>
-      <div class="pa-controls-fields flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <!-- ช่องซ้าย: ค้นหา / เลือกชื่อผู้รับการประเมิน -->
-        <div class="pa-name-field flex-1 min-w-[240px] relative">
+        <div class="flex-1 min-w-[240px] relative">
           <label for="input-assessee" class="block font-semibold text-black mb-1">
             ชื่อผู้รับการประเมิน
           </label>
@@ -110,8 +63,8 @@
         </div>
 
         <!-- ช่องขวา: เดือนที่รายงาน + ปุ่มดึงข้อมูลจากชีท + ปุ่มพิมพ์ / บันทึกเป็น PDF -->
-        <div class="pa-controls-actions flex flex-col sm:flex-row sm:items-end gap-2.5">
-          <div class="pa-month-field">
+        <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+          <div>
             <label for="input-month" class="block font-semibold text-black mb-1">
               เดือนที่รายงาน
             </label>
@@ -133,9 +86,6 @@
             </svg>
             <span id="btn-sync-label">ดึงข้อมูลจากชีท</span>
           </button>
-
-          <button id="pa-preview-toggle" type="button" class="btn-print-green flex items-center justify-center"
-            aria-expanded="false" aria-controls="pages-mount">ดูตัวอย่างรายงาน</button>
 
           <button
             id="btn-print-pdf"
@@ -168,36 +118,5 @@
   <script src="data/pa-catalog.js"></script>
   <script src="data/pa-profiles.js"></script>
   <script src="script.js"></script>
-  <script>
-    (() => {
-      const root = document.documentElement;
-      if (!root.classList.contains('pa-embedded')) return;
-      const button = document.getElementById('pa-preview-toggle');
-      button.addEventListener('click', () => {
-        const name = document.getElementById('input-assessee');
-        const month = document.getElementById('input-month');
-        if (!root.classList.contains('pa-preview-open')) {
-          if (typeof getStaffDirectory !== 'function' || !getStaffDirectory().includes(name.value.trim())) {
-            name.setCustomValidity('กรุณาเลือกชื่อจากรายชื่อบุคลากร');
-            name.reportValidity();
-            return;
-          }
-          if (!month.value) {
-            month.setCustomValidity('กรุณาเลือกเดือนที่รายงาน');
-            month.reportValidity();
-            return;
-          }
-          if (typeof renderAllPages === 'function') renderAllPages(false);
-        }
-        const open = root.classList.toggle('pa-preview-open');
-        button.setAttribute('aria-expanded', String(open));
-        button.textContent = open ? 'ซ่อนตัวอย่างรายงาน' : 'ดูตัวอย่างรายงาน';
-      });
-      for (const input of [document.getElementById('input-assessee'), document.getElementById('input-month')]) {
-        input.addEventListener('input', () => input.setCustomValidity(''));
-        input.addEventListener('change', () => input.setCustomValidity(''));
-      }
-    })();
-  </script>
 </body>
 </html>
