@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายงานความก้าวหน้าการปฏิบัติงาน — ธีรพงษ์ การะเกตุ</title>
+
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- เชื่อมต่อไฟล์ CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="sheets-stack" class="min-h-screen py-5 px-2 sm:px-6 flex flex-col items-center gap-6">
+    <!-- แผงควบคุมด้านบน (ซ่อนตอนพิมพ์) -->
+    <section class="control-panel no-print p-3.5 sm:px-5 sm:py-4" aria-label="แผงควบคุมรายงาน">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <!-- ช่องซ้าย: ค้นหา / เลือกชื่อผู้รับการประเมิน -->
+        <div class="flex-1 min-w-[240px] relative">
+          <label for="input-assessee" class="block font-semibold text-black mb-1">
+            ชื่อผู้รับการประเมิน
+          </label>
+          <div class="relative flex items-center">
+            <input
+              id="input-assessee"
+              type="text"
+              autocomplete="off"
+              value="ธีรพงษ์ การะเกตุ"
+              class="sage-input w-full pr-9"
+              placeholder="ค้นหาชื่อผู้รับการประเมิน..."
+              aria-expanded="false"
+              aria-controls="staff-dropdown-popup"
+            />
+            <button
+              id="btn-toggle-staff-popup"
+              type="button"
+              class="staff-dropdown-arrow-btn"
+              aria-label="เปิดหรือปิดรายชื่อบุคลากร"
+              tabindex="-1"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- ป๊อปอัปรายชื่อธีมเดียวกับแผงควบคุม -->
+          <div
+            id="staff-dropdown-popup"
+            class="staff-popup-menu hidden"
+            role="listbox"
+            aria-label="รายชื่อผู้รับการประเมิน"
+          ></div>
+        </div>
+
+        <!-- ช่องขวา: เดือนที่รายงาน + ปุ่มดึงข้อมูลจากชีท + ปุ่มพิมพ์ / บันทึกเป็น PDF -->
+        <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+          <div>
+            <label for="input-month" class="block font-semibold text-black mb-1">
+              เดือนที่รายงาน
+            </label>
+            <input
+              id="input-month"
+              type="month"
+              value="2026-11"
+              class="sage-input w-full sm:w-48"
+            />
+          </div>
+
+          <button
+            id="btn-sync-sheet"
+            type="button"
+            class="btn-sync-sage h-[40px] flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="btn-sync-label">ดึงข้อมูลจากชีท</span>
+          </button>
+
+          <button
+            id="btn-print-pdf"
+            type="button"
+            onclick="window.print()"
+            class="btn-print-green h-[40px] flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>พิมพ์ / บันทึกเป็น PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบสถานะการดึงข้อมูลจากชีท PA_Reports -->
+      <div id="sheet-sync-status" class="mt-2 text-black" role="status" aria-live="polite">
+        แหล่งข้อมูลชีท: PA_Reports (รอโหลดข้อมูล...)
+      </div>
+    </section>
+
+    <!-- พื้นที่แสดงแผ่นกระดาษ A4 ที่แบ่งหน้าอัตโนมัติ -->
+    <main id="pages-mount" class="w-full flex flex-col items-center gap-6" aria-live="polite"></main>
+  </div>
+
+  <!-- กล่องซ่อนสำหรับวัดความสูงแต่ละแถวเพื่อแบ่งหน้า A4 อัตโนมัติ -->
+  <div id="pagination-measure-box" class="no-print" aria-hidden="true"></div>
+
+  <!-- โหลดข้อมูลหัวข้อกลางและรายชื่อบุคลากรก่อน script.js -->
+  <script src="data/pa-catalog.js"></script>
+  <script src="data/pa-profiles.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
