@@ -1,0 +1,561 @@
+:root {
+  --sage-bg: #eef2ed;
+  --sage-card: #f6f8f5;
+  --sage-border: #c7d4c5;
+  --sage-accent: #2e6f40;
+  --sage-accent-hover: #245832;
+  --a4-width: 297mm;
+  --a4-height: 210mm;
+  --font-sarabun-new: 'TH Sarabun New', 'THSarabunNew', 'Sarabun', 'Prompt', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: var(--font-sarabun-new) !important;
+  font-size: 15px;
+  color: #000000;
+}
+
+body {
+  font-family: var(--font-sarabun-new) !important;
+  font-size: 15px;
+  line-height: 1.38;
+  background-color: var(--sage-bg);
+  color: #000000;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-heading {
+  font-family: var(--font-sarabun-new) !important;
+  font-size: 15px !important;
+  color: #000000 !important;
+}
+
+/* แผงควบคุมด้านบน กว้างเท่ากระดาษ A4 */
+.control-panel {
+  width: 100%;
+  max-width: var(--a4-width);
+  background-color: var(--sage-card);
+  border: 1px solid var(--sage-border);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(24, 39, 28, 0.06);
+  color: #000000;
+}
+
+.control-panel label,
+#sheet-sync-status {
+  font-size: 15px !important;
+  color: #000000 !important;
+}
+
+/* ช่องกรอกข้อมูลในแผงควบคุม */
+.sage-input {
+  background-color: #ffffff;
+  border: 1px solid #b8c7b6;
+  border-radius: 4px;
+  padding: 7px 12px;
+  font-size: 15px !important;
+  color: #000000 !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.sage-input::placeholder {
+  color: #000000 !important;
+  opacity: 0.65;
+}
+
+.sage-input:focus {
+  border-color: var(--sage-accent);
+  box-shadow: 0 0 0 3px rgba(46, 111, 64, 0.15);
+}
+
+/* ปุ่มดึงข้อมูลจากชีทธีมเดียวกับแผงควบคุม */
+.btn-sync-sage {
+  background-color: #ffffff;
+  color: #000000 !important;
+  border: 1px solid #9eb39b;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 15px !important;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-sync-sage span,
+.btn-sync-sage svg {
+  color: #000000 !important;
+}
+
+.btn-sync-sage:hover {
+  background-color: #e3ece1;
+  border-color: var(--sage-accent);
+}
+
+/* ปุ่มลูกศรเปิด/ปิดป๊อปอัปรายชื่อ */
+.staff-dropdown-arrow-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000000 !important;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.staff-dropdown-arrow-btn:hover {
+  color: var(--sage-accent-hover) !important;
+}
+
+/* ป๊อปอัปรายชื่อ ธีมเดียวกับฟอร์ม */
+.staff-popup-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 290px;
+  overflow-y: auto;
+  background-color: var(--sage-card);
+  border: 1px solid var(--sage-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(24, 39, 28, 0.14);
+  padding: 4px;
+}
+
+.staff-popup-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 12px;
+  border-radius: 4px;
+  font-size: 15px !important;
+  line-height: 1.35;
+  color: #000000 !important;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.staff-popup-item:hover,
+.staff-popup-item.is-active {
+  background-color: #e3ece1;
+  color: #000000 !important;
+  font-weight: 600;
+}
+
+.staff-popup-item.is-selected {
+  background-color: var(--sage-accent);
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.staff-popup-empty {
+  padding: 10px 12px;
+  font-size: 15px !important;
+  color: #000000 !important;
+  text-align: center;
+}
+
+/* ปุ่มพิมพ์ / บันทึกเป็น PDF สีเขียว */
+.btn-print-green {
+  background-color: var(--sage-accent);
+  color: #ffffff !important;
+  border: 1px solid #225430;
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 15px !important;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-print-green span,
+.btn-print-green svg {
+  color: #ffffff !important;
+}
+
+.btn-print-green:hover {
+  background-color: var(--sage-accent-hover);
+}
+
+.btn-print-green:active {
+  transform: translateY(1px);
+}
+
+/* โครงสร้างแผ่นกระดาษ A4 แต่ละแผ่น */
+.sheet-container {
+  width: 100%;
+  max-width: var(--a4-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  page-break-after: always;
+  break-after: page;
+}
+
+.sheet-container:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.a4-sheet {
+  width: 100%;
+  max-width: var(--a4-width);
+  min-height: var(--a4-height);
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1), 0 1px 4px rgba(15, 23, 42, 0.06);
+  padding: 10mm 13mm 10mm 13mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .a4-sheet {
+    padding: 14px 12px;
+    min-height: auto;
+  }
+}
+
+/* โลโก้มหาวิทยาลัยมหิดล */
+.mahidol-logo-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  display: block;
+}
+
+/* พื้นที่ตารางให้ขยายเต็มความสูงของแต่ละแผ่น A4 */
+.sheet-table-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* หมายเลขหน้ากึ่งกลางด้านล่างของแต่ละแผ่น */
+.sheet-page-number {
+  margin-top: 8px;
+  font-size: 15px !important;
+  font-weight: 500;
+  color: #000000 !important;
+  text-align: center;
+  user-select: none;
+}
+
+/* ตาราง 3 คอลัมน์ เส้นขอบดำคมชัด ขยายเต็มความสูงหน้า */
+.pa-grid-table {
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border: 1.25px solid #000000;
+  border-bottom: 1.25px solid #000000;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.pa-grid-table thead {
+  display: table-header-group;
+}
+
+.pa-grid-table tbody {
+  height: 100%;
+}
+
+.pa-grid-table th,
+.pa-grid-table td {
+  border: 1px solid #000000;
+  border-bottom: 1.25px solid #000000;
+  padding: 7px 9px;
+  font-size: 15px !important;
+  line-height: 1.35;
+  color: #000000 !important;
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.pa-grid-table th {
+  font-weight: 700;
+  text-align: center;
+  background-color: #ffffff;
+  color: #000000 !important;
+  padding: 6px 8px;
+  border-bottom: 1.25px solid #000000;
+}
+
+/* ช่องแก้ไขข้อความ inline ให้ขยายเต็มความสูงของเซลล์ในตาราง */
+.editable-cell {
+  outline: none;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  font-size: 15px !important;
+  line-height: 1.35;
+  color: #000000 !important;
+  white-space: pre-line;
+  border-radius: 2px;
+  transition: background-color 0.12s ease;
+}
+
+.editable-cell:hover {
+  background-color: #f3f7f2;
+}
+
+.editable-cell:focus {
+  background-color: #eef6ef;
+  box-shadow: inset 0 0 0 1px #2e6f40;
+}
+
+/* รายการผลงานที่ดึงมาจากชีทในคอลัมน์กลาง */
+.sheet-log-list {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sheet-log-entry {
+  margin: 0;
+  padding: 0;
+  font-size: 15px !important;
+  line-height: 1.25;
+  color: #000000 !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.sheet-log-index {
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.sheet-log-meta {
+  font-weight: 600;
+  color: #000000 !important;
+}
+
+.sheet-log-link {
+  color: #000000 !important;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+/* รูปหลักฐาน: ไม่มีกรอบดำบังคับ คงสัดส่วนจริง และสูงสุด 6 รูปต่อหน้า */
+.sheet-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+  align-items: center;
+  justify-items: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.sheet-evidence-item {
+  border: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.editable-cell img,
+.sheet-evidence-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 145px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* สถานะการคำนวณ/จัดหน้าอัตโนมัติ */
+#pagination-measure-box {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  left: -9999px;
+  top: 0;
+  width: var(--a4-width);
+  padding: 10mm 13mm 10mm 13mm;
+}
+
+/* บล็อกลงนามรับรองท้ายรายงาน (ไม่มีกรอบ) */
+.signature-box {
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 15px !important;
+  color: #000000 !important;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* การตั้งค่าการพิมพ์ (Print / Save as PDF) — แนวนอน A4 */
+@page {
+  size: A4 landscape;
+  margin: 8mm 10mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  *,
+  body,
+  th,
+  td,
+  .editable-cell,
+  .signature-box,
+  .sheet-page-number,
+  .sheet-log-entry,
+  .sheet-log-meta,
+  .sheet-log-link {
+    font-family: var(--font-sarabun-new) !important;
+    font-size: 15px !important;
+    color: #000000 !important;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #sheets-stack,
+  #pages-mount {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .sheet-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .sheet-container:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .a4-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 184mm !important;
+    height: auto !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 2mm 2mm 4mm 2mm !important;
+  }
+
+  .sheet-table-wrap,
+  .pa-grid-table,
+  .pa-grid-table tbody,
+  .pa-grid-table tbody tr,
+  .pa-grid-table tbody td {
+    height: 100% !important;
+  }
+
+  .pa-grid-table {
+    border: 1.25px solid #000000 !important;
+    border-bottom: 1.25px solid #000000 !important;
+  }
+
+  .pa-grid-table th,
+  .pa-grid-table td {
+    border: 1px solid #000000 !important;
+    border-bottom: 1.25px solid #000000 !important;
+  }
+
+  .pa-grid-table tr,
+  .pa-grid-table td,
+  .sheet-log-entry,
+  .sheet-evidence-item,
+  .signature-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sheet-evidence-item {
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .sheet-evidence-img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 122px !important;
+    object-fit: contain !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .signature-box {
+    margin-top: 8px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .sheet-page-number {
+    margin-top: 3px;
+    color: #000000 !important;
+  }
+
+  .pa-grid-table thead {
+    display: table-header-group !important;
+  }
+
+  .editable-cell:hover,
+  .editable-cell:focus {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
